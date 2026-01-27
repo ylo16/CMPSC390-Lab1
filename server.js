@@ -42,6 +42,32 @@ app.post('/login', (req, res) => {
   });
 });
 
+app.post('/create-user', (req, res) => {
+
+  const username = req.body.username;
+  const firstName = req.body.firstName;
+  const lastName = req.body.lastName;
+  const birthday = req.body.birthday;
+
+  const hashedPassword = crypto
+  .createHash('sha256')
+  .update(req.body.password)
+  .digest('hex');
+
+  const sql2 =
+  `INSERT INTO user (username, password, first_name, last_name, birthday)
+    VALUES (?, ?, ?, ?, ?)`;
+
+  db.query(sql2, [username, req.body.password, firstName, lastName, birthday], (err, results) => {
+    if (err) {
+      console.error("SQL error:", err);
+      return res.status(500).send('Error creating user');
+    }
+
+    res.send('User created successfully');
+  });
+});
+
 app.use((req, res) => {
   res.status(404).send('Not Found');
 });
